@@ -9,6 +9,18 @@ A comprehensive, ethical-first reconnaissance platform designed for educational 
 - **Risk Analysis**: Automated risk scoring (CVSS-aligned) and defensive insights.
 - **Reporting**: Professional PDF report generation.
 
+## Project Structure
+
+```
+RADAR/
+├── app/           # Backend API & services
+├── frontend/      # React dashboard
+├── docs/          # Specifications, PRD & API reference
+├── scripts/       # Utility scripts
+├── requirements.txt
+└── start_radar.bat   # Quick launcher (Windows)
+```
+
 ## Prerequisites
 - **Python 3.10+**
 - **Node.js 18+**
