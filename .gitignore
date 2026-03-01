@@ -35,7 +35,7 @@ Thumbs.db
 logs/
 
 # Private / internal docs and assets
-RADAR-logo-concept.png
-RADAR-dashboard-concept.png
+docs/RADAR-logo-concept.png
+docs/RADAR-dashboard-concept.png
 docs/RADAR – PRD Clarifying Questions.md
 docs/Functional Specification_ Reconnaissance Phase AI Web Interface (Recon Web App).md
