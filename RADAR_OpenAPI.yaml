@@ -1,0 +1,782 @@
+openapi: 3.1.0
+info:
+  title: RADAR Reconnaissance API
+  version: "1.0.0"
+  description: >
+    API contract for RADAR (Reconnaissance Asset Discovery & Risk Assessment).
+    Session-based, ethical-first recon platform. No exploitation guidance or endpoints.
+servers:
+  - url: http://localhost:8000
+    description: Local development
+tags:
+  - name: Session
+  - name: Targets
+  - name: Recon - Passive
+  - name: Recon - Active
+  - name: Analysis
+  - name: Reports
+  - name: Jobs
+security: []
+paths:
+  /health:
+    get:
+      tags: [Session]
+      summary: Health check
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+
+  /session:
+    post:
+      tags: [Session]
+      summary: Create a new session
+      description: >
+        Creates an anonymous session used for consent gating and run-lifetime data.
+        Implementations typically set a secure cookie and/or return a session_id.
+      responses:
+        "201":
+          description: Session created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionCreated"
+
+  /session/consent:
+    get:
+      tags: [Session]
+      summary: Get current consent state
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      responses:
+        "200":
+          description: Consent state
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentState"
+    post:
+      tags: [Session]
+      summary: Acknowledge ethics/authorization consent (once per session)
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConsentAcknowledgeRequest"
+      responses:
+        "200":
+          description: Consent acknowledged
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConsentState"
+
+  /targets/validate:
+    post:
+      tags: [Targets]
+      summary: Validate and normalize a target
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TargetValidateRequest"
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TargetValidateResponse"
+
+  /recon/passive/run:
+    post:
+      tags: [Recon - Passive]
+      summary: Start passive reconnaissance job
+      description: >
+        Starts passive recon using free-tier/public providers by default
+        (e.g., Certificate Transparency, RDAP, Common Crawl, urlscan.io, GitHub).
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PassiveReconRunRequest"
+      responses:
+        "202":
+          description: Job accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobAccepted"
+        "403":
+          description: Consent required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /recon/active/run:
+    post:
+      tags: [Recon - Active]
+      summary: Start active reconnaissance job (non-exploitative)
+      description: >
+        Starts active recon with configurable scan depth. No exploitation. No brute force.
+        Requires consent for the current session.
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ActiveReconRunRequest"
+      responses:
+        "202":
+          description: Job accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobAccepted"
+        "403":
+          description: Consent required
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /analysis/run:
+    post:
+      tags: [Analysis]
+      summary: Run AI/rule-based analysis on collected findings
+      description: >
+        Produces risk scoring, correlation, and human-readable impact explanations.
+        Must NOT include exploitation steps. Defensive insight is optional.
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalysisRunRequest"
+      responses:
+        "202":
+          description: Job accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobAccepted"
+        "404":
+          description: Results not found for session/run
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /reports/pdf:
+    post:
+      tags: [Reports]
+      summary: Generate a PDF report for the current session
+      description: >
+        Manual, user-triggered. Mixed-audience (executive summary + technical findings).
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportGenerateRequest"
+      responses:
+        "202":
+          description: Job accepted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobAccepted"
+        "404":
+          description: Required findings/analysis not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /jobs/{job_id}:
+    get:
+      tags: [Jobs]
+      summary: Get job status and (optional) progress
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+        - name: job_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Job status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JobStatus"
+        "404":
+          description: Unknown job
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /runs/{run_id}/results:
+    get:
+      tags: [Jobs]
+      summary: Fetch normalized recon results for a completed run
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+        - name: run_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReconResults"
+        "404":
+          description: Run not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /runs/{run_id}/analysis:
+    get:
+      tags: [Analysis]
+      summary: Fetch analysis results for a completed analysis job
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+        - name: run_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisResult"
+        "404":
+          description: Analysis not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+  /reports/{report_id}:
+    get:
+      tags: [Reports]
+      summary: Download generated PDF report
+      parameters:
+        - $ref: "#/components/parameters/SessionId"
+        - name: report_id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: PDF report
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        "404":
+          description: Report not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+
+components:
+  parameters:
+    SessionId:
+      name: X-Session-Id
+      in: header
+      required: true
+      description: Anonymous session identifier (browser session). Returned by POST /session.
+      schema:
+        type: string
+        examples:
+          - radar_sess_9f1c2a0b
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+        detail:
+          type: string
+      required: [error]
+
+    SessionCreated:
+      type: object
+      properties:
+        session_id:
+          type: string
+        consent_required:
+          type: boolean
+          default: true
+      required: [session_id, consent_required]
+
+    ConsentState:
+      type: object
+      properties:
+        session_id:
+          type: string
+        consent_acknowledged:
+          type: boolean
+        acknowledged_at:
+          type: string
+          format: date-time
+          nullable: true
+      required: [session_id, consent_acknowledged]
+
+    ConsentAcknowledgeRequest:
+      type: object
+      properties:
+        authorized_use_only:
+          type: boolean
+          description: Must be true
+        ethical_use_only:
+          type: boolean
+          description: Must be true
+      required: [authorized_use_only, ethical_use_only]
+
+    TargetValidateRequest:
+      type: object
+      properties:
+        target:
+          type: string
+          description: Domain, subdomain, IPv4, or URL (with protocol)
+      required: [target]
+
+    TargetValidateResponse:
+      type: object
+      properties:
+        input:
+          type: string
+        valid:
+          type: boolean
+        target_type:
+          type: string
+          enum: [domain, subdomain, ipv4, url, unknown]
+        normalized:
+          type: string
+          nullable: true
+        warnings:
+          type: array
+          items: { type: string }
+      required: [input, valid, target_type, warnings]
+
+    ProviderConfig:
+      type: object
+      description: Provider toggles for free-tier/public intelligence sources.
+      properties:
+        crtsh:
+          type: boolean
+          default: true
+        rdap:
+          type: boolean
+          default: true
+        common_crawl:
+          type: boolean
+          default: false
+        urlscan:
+          type: boolean
+          default: false
+        github:
+          type: boolean
+          default: false
+
+    PassiveReconRunRequest:
+      type: object
+      properties:
+        target:
+          type: string
+        providers:
+          $ref: "#/components/schemas/ProviderConfig"
+        options:
+          type: object
+          properties:
+            include_dns_records:
+              type: boolean
+              description: >
+                If true, performs direct DNS queries (MX/TXT/NS/etc).
+                This is "light touch" and should be clearly indicated to users.
+              default: true
+            max_subdomains:
+              type: integer
+              default: 500
+            repo_secret_scan:
+              type: boolean
+              description: Scan public repos metadata for possible secrets (no exploitation).
+              default: true
+      required: [target]
+
+    ActiveReconRunRequest:
+      type: object
+      properties:
+        target:
+          type: string
+        depth:
+          type: string
+          enum: [light, standard, deep]
+          default: standard
+        options:
+          type: object
+          properties:
+            ping_discovery:
+              type: boolean
+              default: true
+            traceroute:
+              type: boolean
+              default: false
+            ports:
+              type: array
+              description: Optional explicit port list override
+              items:
+                type: integer
+                minimum: 1
+                maximum: 65535
+            include_udp:
+              type: boolean
+              default: false
+            banner_grab:
+              type: boolean
+              default: true
+            web_crawl:
+              type: boolean
+              default: true
+            max_crawl_pages:
+              type: integer
+              default: 200
+      required: [target]
+
+    JobAccepted:
+      type: object
+      properties:
+        job_id:
+          type: string
+        run_id:
+          type: string
+          description: Stable ID for retrieving results once complete
+        kind:
+          type: string
+          enum: [passive_recon, active_recon, analysis, report]
+      required: [job_id, run_id, kind]
+
+    JobStatus:
+      type: object
+      properties:
+        job_id:
+          type: string
+        run_id:
+          type: string
+        kind:
+          type: string
+          enum: [passive_recon, active_recon, analysis, report]
+        status:
+          type: string
+          enum: [queued, running, succeeded, failed, canceled]
+        progress:
+          type: object
+          nullable: true
+          properties:
+            percent:
+              type: number
+              minimum: 0
+              maximum: 100
+            stage:
+              type: string
+            message:
+              type: string
+        started_at:
+          type: string
+          format: date-time
+          nullable: true
+        finished_at:
+          type: string
+          format: date-time
+          nullable: true
+        error:
+          type: string
+          nullable: true
+      required: [job_id, run_id, kind, status]
+
+    ReconResults:
+      type: object
+      properties:
+        run_id:
+          type: string
+        target:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+        passive:
+          type: object
+          nullable: true
+          properties:
+            whois_rdap:
+              type: object
+              nullable: true
+            dns:
+              type: object
+              nullable: true
+              properties:
+                A: { type: array, items: { type: string } }
+                AAAA: { type: array, items: { type: string } }
+                MX: { type: array, items: { type: string } }
+                NS: { type: array, items: { type: string } }
+                TXT: { type: array, items: { type: string } }
+                CNAME: { type: array, items: { type: string } }
+            subdomains:
+              type: array
+              items: { type: string }
+            web_intel:
+              type: object
+              nullable: true
+              properties:
+                technologies:
+                  type: array
+                  items: { type: string }
+                discovered_urls:
+                  type: array
+                  items: { type: string }
+                sources:
+                  type: array
+                  items: { type: string }
+            repo_findings:
+              type: object
+              nullable: true
+              properties:
+                total_matches:
+                  type: integer
+                items:
+                  type: array
+                  items:
+                    $ref: "#/components/schemas/RepoFinding"
+        active:
+          type: object
+          nullable: true
+          properties:
+            hosts:
+              type: array
+              items:
+                $ref: "#/components/schemas/HostFinding"
+            web_map:
+              type: object
+              nullable: true
+              properties:
+                robots_txt:
+                  type: array
+                  items: { type: string }
+                sitemap_urls:
+                  type: array
+                  items: { type: string }
+                crawled_urls:
+                  type: array
+                  items: { type: string }
+        sources:
+          type: array
+          description: Provider/source labels used for the run (e.g., CT, RDAP, urlscan, GitHub).
+          items: { type: string }
+      required: [run_id, target, created_at, sources]
+
+    HostFinding:
+      type: object
+      properties:
+        ip:
+          type: string
+        is_up:
+          type: boolean
+        os_guess:
+          type: string
+          nullable: true
+        ports:
+          type: array
+          items:
+            $ref: "#/components/schemas/PortService"
+        traceroute:
+          type: array
+          nullable: true
+          items:
+            $ref: "#/components/schemas/TracerouteHop"
+      required: [ip, is_up, ports]
+
+    PortService:
+      type: object
+      properties:
+        port:
+          type: integer
+        protocol:
+          type: string
+          enum: [tcp, udp]
+        state:
+          type: string
+          enum: [open, closed, filtered, unknown]
+        service:
+          type: string
+          nullable: true
+        product:
+          type: string
+          nullable: true
+        version:
+          type: string
+          nullable: true
+        banner:
+          type: string
+          nullable: true
+      required: [port, protocol, state]
+
+    TracerouteHop:
+      type: object
+      properties:
+        hop:
+          type: integer
+        ip:
+          type: string
+          nullable: true
+        rtt_ms:
+          type: number
+          nullable: true
+      required: [hop]
+
+    RepoFinding:
+      type: object
+      properties:
+        platform:
+          type: string
+          example: github
+        repo:
+          type: string
+        path:
+          type: string
+        finding_type:
+          type: string
+          description: e.g., "high_entropy_string", "aws_key_pattern", "generic_api_key"
+        confidence:
+          type: string
+          enum: [low, medium, high]
+        redacted_snippet:
+          type: string
+          description: Redacted excerpt (never return full secrets)
+      required: [platform, repo, path, finding_type, confidence, redacted_snippet]
+
+    AnalysisRunRequest:
+      type: object
+      properties:
+        run_id:
+          type: string
+          description: Recon run to analyze
+        include_defensive_insight:
+          type: boolean
+          default: false
+          description: If true, include mitigation guidance (no exploit steps).
+      required: [run_id]
+
+    AnalysisResult:
+      type: object
+      properties:
+        run_id:
+          type: string
+        generated_at:
+          type: string
+          format: date-time
+        overall_risk:
+          type: object
+          properties:
+            score:
+              type: number
+              minimum: 0
+              maximum: 10
+            level:
+              type: string
+              enum: [low, medium, high, critical]
+            rationale:
+              type: string
+          required: [score, level, rationale]
+        findings:
+          type: array
+          items:
+            $ref: "#/components/schemas/RiskFinding"
+        defensive_insight:
+          type: array
+          nullable: true
+          description: Only present if include_defensive_insight was true.
+          items:
+            $ref: "#/components/schemas/DefensiveInsight"
+      required: [run_id, generated_at, overall_risk, findings]
+
+    RiskFinding:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        severity:
+          type: string
+          enum: [info, low, medium, high, critical]
+        cvss_base_score:
+          type: number
+          nullable: true
+        evidence:
+          type: array
+          items: { type: string }
+        impact:
+          type: string
+        recommendation_summary:
+          type: string
+      required: [id, title, severity, evidence, impact, recommendation_summary]
+
+    DefensiveInsight:
+      type: object
+      properties:
+        topic:
+          type: string
+        guidance:
+          type: string
+        references:
+          type: array
+          items: { type: string }
+      required: [topic, guidance]
+
+    ReportGenerateRequest:
+      type: object
+      properties:
+        run_id:
+          type: string
+        include_analysis:
+          type: boolean
+          default: true
+        include_defensive_insight:
+          type: boolean
+          default: true
+      required: [run_id]
+

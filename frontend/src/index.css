@@ -1,0 +1,61 @@
+@import "tailwindcss";
+@config "../tailwind.config.js";
+
+/* Brand fonts (techno heading + clean body) */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;600;700&display=swap");
+
+@layer base {
+  body {
+    @apply bg-radar-900 text-slate-200 font-sans;
+    overflow-x: hidden;
+  }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-radar-900;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply bg-radar-800 border border-white/10 rounded;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-white/10;
+  }
+}
+
+.radar-surface {
+  background:
+    radial-gradient(1100px circle at 18% 0%, rgba(255, 140, 43, 0.14), transparent 58%),
+    radial-gradient(950px circle at 82% 6%, rgba(255, 140, 43, 0.08), transparent 55%),
+    radial-gradient(1200px circle at 50% 120%, rgba(255, 140, 43, 0.06), transparent 60%),
+    linear-gradient(180deg, #0B0F17 0%, #070A10 100%);
+  background-attachment: fixed;
+}
+
+.radar-noise {
+  position: relative;
+}
+
+.radar-noise::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+}
+
+.text-brand-gradient {
+  background-image: linear-gradient(90deg, #FF7A1A 0%, #FF8C2B 45%, #FFA94D 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}

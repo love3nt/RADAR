@@ -1,0 +1,28 @@
+[36mvite v7.3.1 [32mbuilding client environment for production...[36m[39m
+transforming...
+Error: Cannot apply unknown utility class `bg-cyber-dark`
+    at onInvalidCandidate (C:\Users\scoul\Documents\CSUSB\SPRING 2026\IST 4620 - PEN. TEST & HACKING\RADAR web app\frontend\node_modules\tailwindcss\dist\lib.js:21:1511)
+    at Te (C:\Users\scoul\Documents\CSUSB\SPRING 2026\IST 4620 - PEN. TEST & HACKING\RADAR web app\frontend\node_modules\tailwindcss\dist\lib.js:16:36652)
+    at C:\Users\scoul\Documents\CSUSB\SPRING 2026\IST 4620 - PEN. TEST & HACKING\RADAR web app\frontend\node_modules\tailwindcss\dist\lib.js:21:355
+    at Rr (C:\Users\scoul\Documents\CSUSB\SPRING 2026\IST 4620 - PEN. TEST & HACKING\RADAR web app\frontend\node_modules\tailwindcss\dist\lib.js:3:1718)
+    at _ (C:\Users\scoul\Documents\CSUSB\SPRING 2026\IST 4620 - PEN. TEST & HACKING\RADAR web app\frontend\node_modules\tailwindcss\dist\lib.js:3:1377)
+    at $e (C:\Users\scoul\Documents\CSUSB\SPRING 2026\IST 4620 - PEN. TEST & HACKING\RADAR web app\frontend\node_modules\tailwindcss\dist\lib.js:21:172)
+    at un (C:\Users\scoul\Documents\CSUSB\SPRING 2026\IST 4620 - PEN. TEST & HACKING\RADAR web app\frontend\node_modules\tailwindcss\dist\lib.js:38:294)
+    at async cn (C:\Users\scoul\Documents\CSUSB\SPRING 2026\IST 4620 - PEN. TEST & HACKING\RADAR web app\frontend\node_modules\tailwindcss\dist\lib.js:38:631)
+    at async Xr (C:\Users\scoul\Documents\CSUSB\SPRING 2026\IST 4620 - PEN. TEST & HACKING\RADAR web app\frontend\node_modules\@tailwindcss\node\dist\index.js:10:3417)
+    at async I (C:\Users\scoul\Documents\CSUSB\SPRING 2026\IST 4620 - PEN. TEST & HACKING\RADAR web app\frontend\node_modules\@tailwindcss\postcss\dist\index.js:10:3977)
+[32mΓ£ô[39m 1020 modules transformed.
+Γ£ù Build failed in 1.61s
+error during build:
+[vite:css] [postcss] tailwindcss: C:/Users/scoul/Documents/CSUSB/SPRING 2026/IST 4620 - PEN. TEST & HACKING/RADAR web app/frontend/src/index.css:1:1: Cannot apply unknown utility class `bg-cyber-dark`
+file: C:/Users/scoul/Documents/CSUSB/SPRING 2026/IST 4620 - PEN. TEST & HACKING/RADAR web app/frontend/src/index.css:1:0
+    at Input.error (C:\Users\scoul\Documents\CSUSB\SPRING 2026\IST 4620 - PEN. TEST & HACKING\RADAR web app\frontend\node_modules\postcss\lib\input.js:135:16)
+    at Root.error (C:\Users\scoul\Documents\CSUSB\SPRING 2026\IST 4620 - PEN. TEST & HACKING\RADAR web app\frontend\node_modules\postcss\lib\node.js:146:32)
+    at Object.Once (C:\Users\scoul\Documents\CSUSB\SPRING 2026\IST 4620 - PEN. TEST & HACKING\RADAR web app\frontend\node_modules\@tailwindcss\postcss\dist\index.js:10:6911)
+    at async LazyResult.runAsync (C:\Users\scoul\Documents\CSUSB\SPRING 2026\IST 4620 - PEN. TEST & HACKING\RADAR web app\frontend\node_modules\postcss\lib\lazy-result.js:293:11)
+    at async runPostCSS (file:///C:/Users/scoul/Documents/CSUSB/SPRING%202026/IST%204620%20-%20PEN.%20TEST%20&%20HACKING/RADAR%20web%20app/frontend/node_modules/vite/dist/node/chunks/config.js:30145:19)
+    at async compilePostCSS (file:///C:/Users/scoul/Documents/CSUSB/SPRING%202026/IST%204620%20-%20PEN.%20TEST%20&%20HACKING/RADAR%20web%20app/frontend/node_modules/vite/dist/node/chunks/config.js:30129:6)
+    at async compileCSS (file:///C:/Users/scoul/Documents/CSUSB/SPRING%202026/IST%204620%20-%20PEN.%20TEST%20&%20HACKING/RADAR%20web%20app/frontend/node_modules/vite/dist/node/chunks/config.js:30059:26)
+    at async Object.handler (file:///C:/Users/scoul/Documents/CSUSB/SPRING%202026/IST%204620%20-%20PEN.%20TEST%20&%20HACKING/RADAR%20web%20app/frontend/node_modules/vite/dist/node/chunks/config.js:29592:54)
+    at async transform (file:///C:/Users/scoul/Documents/CSUSB/SPRING%202026/IST%204620%20-%20PEN.%20TEST%20&%20HACKING/RADAR%20web%20app/frontend/node_modules/rollup/dist/es/shared/node-entry.js:21246:16)
+    at async ModuleLoader.addModuleSource (file:///C:/Users/scoul/Documents/CSUSB/SPRING%202026/IST%204620%20-%20PEN.%20TEST%20&%20HACKING/RADAR%20web%20app/frontend/node_modules/rollup/dist/es/shared/node-entry.js:21474:36)
